@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Post;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PostController extends Controller
 {
@@ -37,5 +38,47 @@ class PostController extends Controller
 
         // 投稿一覧ページにリダイレクト
         return redirect('/posts');
+    }
+    public function show($id)
+    {
+        $post = Post::find($id);
+
+        return view('posts.show', compact('post'));
+    }
+
+    // ★これを一番下に追加（全件CSV出力処理）
+    public function export(): StreamedResponse
+    {
+        $fileName = 'posts_all_' . date('Ymd_His') . '.csv';
+
+        $response = new StreamedResponse(function () {
+            $stream = fopen('php://output', 'w');
+
+            // Excelでの文字化け防止（BOM付与）
+            fwrite($stream, "\xEF\xBB\xBF");
+
+            // 1行目：見出し
+            fputcsv($stream, ['ID', 'タイトル', '本文', '作成日時', '更新日時']);
+
+            // 2行目以降：postsテーブルのデータを全件出力
+            Post::chunk(100, function ($posts) use ($stream) {
+                foreach ($posts as $post) {
+                    fputcsv($stream, [
+                        $post->id,
+                        $post->title,
+                        $post->content,
+                        $post->created_at,
+                        $post->updated_at,
+                    ]);
+                }
+            });
+
+            fclose($stream);
+        });
+
+        $response->headers->set('Content-Type', 'text/csv; charset=UTF-8');
+        $response->headers->set('Content-Disposition', 'attachment; filename="' . $fileName . '"');
+
+        return $response;
     }
 }

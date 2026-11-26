@@ -11,6 +11,10 @@
     <h1>投稿一覧</h1>
 
     <a href="{{ route('posts.create') }}">投稿作成に戻る</a>
+    <form action="{{ route('posts.export') }}" method="POST">
+    @csrf
+    <button type="submit">全件CSV出力</button>
+</form>
 
     <table>
         <tr>
