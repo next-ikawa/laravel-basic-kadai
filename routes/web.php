@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\CallController;
 
 
 /*
@@ -41,3 +42,13 @@ Route::post('/favorites', [FavoriteController::class, 'store'])->name('favorites
 
 // お気に入り解除処理
 Route::delete('/favorites', [FavoriteController::class, 'destroy'])->name('favorites.destroy');
+
+// アポインターが見る画面
+Route::get('/call', [CallController::class, 'index']);
+
+// 管理者が登録・削除する画面
+Route::get('/admin', [CallController::class, 'admin']);
+Route::post('/admin/script', [CallController::class, 'storeScript']);
+Route::delete('/admin/script/{id}', [CallController::class, 'destroyScript']);
+Route::post('/admin/qa', [CallController::class, 'storeQa']);
+Route::delete('/admin/qa/{id}', [CallController::class, 'destroyQa']);
